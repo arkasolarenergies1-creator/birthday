@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You 🎂</title>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: Georgia, serif;
+  overflow: hidden;
+  color: white;
+}
+
+/* BACKGROUND */
+.bg {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 0.6s linear; /* VERY FAST */
+  filter: brightness(0.65);
+}
+
+#bg1 { opacity: 1; }
+#bg2 { opacity: 0; }
+
+/* CONTENT */
+.container {
+  position: absolute;
+  bottom: 40px;
+  width: 100%;
+  text-align: center;
+}
+
+.card {
+  display: inline-block;
+  background: rgba(0,0,0,0.4);
+  padding: 25px 35px;
+  border-radius: 20px;
+  backdrop-filter: blur(12px);
+  max-width: 800px;
+}
+
+/* WORDS */
+.word {
+  font-size: 34px;
+  margin: 8px;
+  cursor: pointer;
+  display: inline-block;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 10px #fff; }
+  to { text-shadow: 0 0 30px #ff7eb3, 0 0 50px #ffd166; }
+}
+
+/* MESSAGE */
+#message {
+  margin-top: 20px;
+  font-size: 20px;
+  line-height: 1.9;
+}
+
+/* CONFETTI */
+.confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  top: -10px;
+  animation: fall 5s linear infinite;
+}
+
+@keyframes fall {
+  to { transform: translateY(100vh) rotate(360deg); }
+}
+</style>
+</head>
+
+<body>
+
+<div id="bg1" class="bg"></div>
+<div id="bg2" class="bg"></div>
+
+<div class="container">
+  <div class="card">
+
+    <div>
+      <span class="word" onclick="step1()">Happiest</span>
+      <span class="word" onclick="step2()">Birthday</span>
+      <span class="word" onclick="step3()">Babloooooooo</span>
+    </div>
+
+    <div id="message">Tap each word slowly 🙂</div>
+
+  </div>
+</div>
+
+<audio id="music" autoplay loop muted>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+/* 🎧 MUSIC */
+const music = document.getElementById("music");
+
+function startMusic() {
+  music.muted = false;
+  music.play().catch(() => {});
+}
+
+window.addEventListener("load", startMusic);
+document.addEventListener("click", startMusic, { once: true });
+
+/* IMAGES */
+const images = [
+  "pic1.jpg","pic2.jpg","pic3.jpg","pic4.jpg","pic5.jpg",
+  "pic6.jpg","pic7.jpg","pic8.jpg","pic9.jpg","pic10.jpg",
+  "pic11.jpg","pic12.jpg","pic13.jpg","pic14.jpg","pic15.jpg",
+  "pic16.jpg","pic17.jpg","pic18.jpg"
+];
+
+/* PRELOAD */
+images.forEach(src => {
+  const img = new Image();
+  img.src = src;
+});
+
+/* TRUE SHUFFLE */
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+let queue = shuffle([...images]);
+let index = 0;
+
+const bg1 = document.getElementById("bg1");
+const bg2 = document.getElementById("bg2");
+
+let active = 0;
+
+/* INITIAL */
+bg1.style.backgroundImage = `url('${queue[0]}')`;
+
+/* ULTRA-SMOOTH LOOP */
+function nextImage() {
+
+  if (index >= queue.length) {
+    queue = shuffle([...images]);
+    index = 0;
+  }
+
+  const next = queue[index++];
+
+  if (active === 0) {
+    bg2.style.backgroundImage = `url('${next}')`;
+    bg2.style.opacity = 1;
+
+    setTimeout(() => {
+      bg1.style.opacity = 0;
+    }, 50); // overlap prevents gap
+
+    active = 1;
+  } else {
+    bg1.style.backgroundImage = `url('${next}')`;
+    bg1.style.opacity = 1;
+
+    setTimeout(() => {
+      bg2.style.opacity = 0;
+    }, 50);
+
+    active = 0;
+  }
+}
+
+/* FAST + CONTINUOUS */
+setInterval(nextImage, 2200);
+
+
+/* TYPEWRITER */
+function typeText(text) {
+  const el = document.getElementById("message");
+  el.innerHTML = "";
+  let i = 0;
+
+  function typing() {
+    if (i < text.length) {
+      el.innerHTML += text.charAt(i);
+      i++;
+      setTimeout(typing, 60);
+    }
+  }
+
+  typing();
+}
+
+/* FLOW CONTROL */
+let currentStep = 0;
+
+function step1() {
+  if (currentStep !== 0) return;
+  currentStep = 1;
+
+  typeText(`There’s something about you…
+
+that makes even the simplest moments
+feel a little better.`);
+}
+
+function step2() {
+  if (currentStep !== 1) return;
+  currentStep = 2;
+
+  typeText(`And the strange part is…
+
+you don’t even try.
+
+You just exist the way you are…
+
+and somehow that’s enough
+to stay on my mind longer than expected.`);
+}
+
+function step3() {
+  if (currentStep !== 2) return;
+  currentStep = 3;
+
+  typeText(`So today…
+
+I just wanted to do something
+that feels a little different.
+
+Something that feels like you.
+
+Because you’re not just special…
+
+you’re someone who quietly
+became important.
+
+So… special wishes
+to a very special person.
+
+Happy Birthday Babloooooooo 🎂`);
+
+  confetti();
+}
+
+/* CONFETTI */
+function confetti() {
+  for (let i = 0; i < 120; i++) {
+    let c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background =
+      ["#ff4d6d","#ffd166","#06d6a0","#118ab2"][Math.floor(Math.random()*4)];
+    c.style.animationDuration = (Math.random()*3 + 2) + "s";
+    document.body.appendChild(c);
+  }
+}
+
+</script>
+
+</body>
+</html>
